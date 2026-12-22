@@ -26,7 +26,6 @@ All of these are optional.
 | [Now Playing](https://github.com/jonosellier/NowPlaying) by Jono | Button on the main screen that opens the running game's menu |
 | [Extra Metadata Loader](https://github.com/darklinkpower/PlayniteExtensionsCollection) by darklinkpower | Game logos and trailers |
 | [Extra Metadata Fullscreen Mode Helper](https://github.com/darklinkpower/PlayniteExtensionsCollection) by darklinkpower | Your own profile picture and background video |
-| [DKG Theme Modifier](https://github.com/davidkgriggs/DKG-Theme-Modifier) by David Griggs | Theme options, such as trailer backgrounds |
 
 Playnite Achievements works with the theme as it is. You don't need to run its theme migration.
 
@@ -41,14 +40,26 @@ These work with any theme and go well with this one:
 
 You need Playnite 10.30 or newer.
 
-1. On this page, select **Code > Download ZIP** and extract it.
-2. In Playnite's data folder, open `Themes\Fullscreen`. The data folder is `%AppData%\Playnite`, or Playnite's own folder if you use the portable version.
-3. Create a folder there named `PS5ish_676e10ec-adfe-48d8-a1bd-4d5771b5a2ca`. If you already have the original PS5ish, back up that folder and empty it.
-4. Copy everything inside the ZIP's `source` folder into it.
-5. Install **Extra Metadata Fullscreen Mode Helper**. It points the theme to your Playnite data folder, which profile pictures, background videos and trailers need. To do it by hand instead, open `Constants.xaml` and change `D:\Playnite` in the `ExtraMetadataPath` line to your own data folder.
-6. Restart Playnite and choose **PS5ish** as the theme in the fullscreen settings.
+1. Download the `.pthm` file from the [latest release](https://github.com/artzox/PS5ish-Forever/releases/latest).
+2. Open the file. If Windows doesn't know the file type, drag it onto Playnite's desktop window instead.
+3. Confirm the installation and let Playnite restart. It selects PS5ish Forever as the fullscreen theme.
+4. For your own profile picture and background video, install **Extra Metadata Fullscreen Mode Helper**. The first time you open fullscreen mode, it points the theme to your Playnite folder and shows a message. Restart fullscreen mode once after that.
 
-This version uses the same theme ID as the original, so it replaces PS5ish instead of appearing next to it.
+PS5ish Forever has its own theme ID, so it installs next to the original PS5ish and doesn't change it. If you copied an earlier version of PS5ish Forever into the original's folder by hand, you can uninstall that copy.
+
+### Theme options
+
+DKG Theme Modifier only changes the original PS5ish, not PS5ish Forever. To change an option, close Playnite and edit `Constants.xaml` in `Themes\Fullscreen\PS5ish_Forever_64c25ed5-3b33-4478-b4f3-baa0b0eb8cca`. That folder is inside Playnite's data folder: `%AppData%\Playnite`, or Playnite's own folder if you use the portable version.
+
+| Option | What it does |
+|---|---|
+| `SingleRowMode` | Shows one row of games only |
+| `ScaleSmall`, `ScaleMedium`, `ScaleLarge` | Interface size. Set one to `true` and the others to `false` |
+| `MicroVideoBackgrounds` | Plays short trailers as the background |
+| `TrailerVideoBackgrounds` | Plays full trailers as the background |
+| `Intro`, `IntroVideo` | Intro when fullscreen mode starts, and whether it is a video |
+
+Installing a new version replaces this file, so note your changes before you update.
 
 ### Recommended fullscreen settings
 
