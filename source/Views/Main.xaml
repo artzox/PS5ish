@@ -2,6 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                    xmlns:glob="clr-namespace:System.Globalization;assembly=mscorlib"
+                    xmlns:pin="clr-namespace:Playnite.Input;assembly=Playnite"
+                    xmlns:pbeh="clr-namespace:Playnite.Behaviors;assembly=Playnite"
+                    xmlns:b="clr-namespace:Microsoft.Xaml.Behaviors;assembly=Microsoft.Xaml.Behaviors"
+                    xmlns:bcore="clr-namespace:Microsoft.Xaml.Behaviors.Core;assembly=Microsoft.Xaml.Behaviors"
                     mc:Ignorable="d">
 
     <Style TargetType="{x:Type Main}">
@@ -44,11 +49,66 @@
                             </MediaElement>
                         </Grid>
                         <Grid x:Name="PART_ViewHost" Background="Transparent">
+                            <!--Back button (circle / B, Esc, Backspace): leaves the all games view.
+                                The command sets BackFromMoreGames to 0, which unchecks MoreGames through its binding.-->
+                            <Grid.InputBindings>
+                                <pin:GameControllerInputBinding Button="{Binding Path=(pin:GameControllerGesture.CancellationBinding)}"
+                                                                Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=BackFromMoreGames}"/>
+                                <KeyBinding Key="Escape" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=BackFromMoreGames}"/>
+                                <KeyBinding Key="Back" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=BackFromMoreGames}"/>
+                            </Grid.InputBindings>
+                            <b:Interaction.Triggers>
+                                <!--This theme has no game details view, so the details button would only hide the games. Undo that right away-->
+                                <bcore:DataTrigger Binding="{Binding GameListVisible}" Value="False">
+                                    <bcore:ChangePropertyAction TargetObject="{Binding}" PropertyName="GameListVisible" Value="True"/>
+                                    <bcore:ChangePropertyAction TargetObject="{Binding}" PropertyName="GameDetailsVisible" Value="False"/>
+                                </bcore:DataTrigger>
+                            </b:Interaction.Triggers>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
+
+                            <!--Helpers for the back button and achievements, never visible-->
+                            <Grid Visibility="Collapsed">
+                                <Slider x:Name="BackFromMoreGames" Minimum="0" Maximum="1" Focusable="False" Value="{Binding ElementName=MoreGames, Path=IsChecked, Mode=TwoWay}"/>
+                                <Slider x:Name="BackFromAchievements" Minimum="0" Maximum="1" Focusable="False" Value="{Binding ElementName=SuccessStoryButton, Path=IsChecked, Mode=TwoWay}"/>
+                                <Slider x:Name="IgnoreInput" Focusable="False"/>
+                                <TextBlock x:Name="RightFromOptions">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Tag" Value="{x:Static Slider.MaximizeValue}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ElementName=PART_ButtonOpenDialog, Path=IsVisible}" Value="True">
+                                                    <Setter Property="Tag" Value="{x:Null}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ElementName=StopPlayButton, Path=IsVisible}" Value="True">
+                                                    <Setter Property="Tag" Value="{x:Null}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <CheckBox x:Name="FocusAchievementsCard" Focusable="False"/>
+                                <Slider x:Name="GoToAchievementsCard" Minimum="0" Maximum="1" Focusable="False" Value="{Binding ElementName=FocusAchievementsCard, Path=IsChecked, Mode=TwoWay}"/>
+                                <CheckBox x:Name="FocusAchievementsList" Focusable="False"/>
+                                <TextBlock x:Name="SuccessStoryHasData" Tag="{PluginSettings Plugin=SuccessStory, Path=HasData}"/>
+                                <TextBlock x:Name="PlayniteAchievementsHasData" Tag="{PluginSettings Plugin=PlayniteAchievements, Path=HasData}"/>
+                                <TextBlock x:Name="SuccessStoryList" Tag="{PluginSettings Plugin=SuccessStory, Path=ListAchUnlockDateDesc}"/>
+                                <TextBlock x:Name="PlayniteAchievementsList" Tag="{PluginSettings Plugin=PlayniteAchievements, Path=ListAchUnlockDateDesc}"/>
+                            </Grid>
+                            <!--Gold count: rare plus ultra rare unlocks, added up by stacking two invisible elements-->
+                            <Canvas Width="0" Height="0" Opacity="0" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                <StackPanel x:Name="SuccessStoryGold">
+                                    <Border Height="{PluginSettings Plugin=SuccessStory, Path=Rare.UnLocked, FallbackValue=0}"/>
+                                    <Border Height="{PluginSettings Plugin=SuccessStory, Path=UltraRare.UnLocked, FallbackValue=0}"/>
+                                </StackPanel>
+                                <StackPanel x:Name="PlayniteAchievementsGold">
+                                    <Border Height="{PluginSettings Plugin=PlayniteAchievements, Path=Rare.UnLocked, FallbackValue=0}"/>
+                                    <Border Height="{PluginSettings Plugin=PlayniteAchievements, Path=UltraRare.UnLocked, FallbackValue=0}"/>
+                                </StackPanel>
+                            </Canvas>
 
                             <!--Background Image 16:9-->
                             <StackPanel Orientation="Horizontal" Margin="0" HorizontalAlignment="Center" Grid.RowSpan="3" VerticalAlignment="Center">
@@ -722,105 +782,28 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Grid.Style>
-                                <!--RightInfo_Default-->
-                                <StackPanel Tag="{PluginSettings Plugin=SuccessStory, Path=HasData}" Margin="0,0,175,70" HorizontalAlignment="Right" 
+                                <!--RightInfo SuccessStory / Playnite Achievements-->
+                                <StackPanel Margin="0,0,175,70" HorizontalAlignment="Right" 
                                         Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Bottom">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-                                    <StackPanel Orientation="Horizontal" Width="365" Tag="{DynamicResource RightInfoTrueFalse}" Style="{DynamicResource RightInfo}">
-                                        <StackPanel.Background>
-                                            <ImageBrush ImageSource="../Images/Trophies.png" RenderOptions.BitmapScalingMode="Fant" Opacity="0.75"/>
-                                        </StackPanel.Background>
-                                        <StackPanel.CacheMode>
-                                            <BitmapCache EnableClearType="True" 
-                                                 RenderAtScale="1" 
-                                                 SnapsToDevicePixels="True"/>
-                                        </StackPanel.CacheMode>
-                                        <StackPanel>
-                                            <Grid Margin="0,10,0,15">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="165"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" Margin="20,0,0,0">
-                                                    <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontWeight="Light"
-                                                               Text="{DynamicResource LOCTimePlayed}" />
-                                                    <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
-                                        Text="{Binding SelectedGame.Playtime, Converter={StaticResource PlayTimeToStringConverter}}" Margin="5,0,0,0" HorizontalAlignment="Left"/>
-                                                </StackPanel>
-
-                                                <StackPanel Grid.Column="1" HorizontalAlignment="Left">
-                                                    <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontWeight="Light"
-                                        Text="{DynamicResource LOCGameLastActivityTitle}"/>
-                                                    <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold" TextWrapping="WrapWithOverflow" Width="150"
-                                        Text="{Binding SelectedGame.LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" HorizontalAlignment="Left"/>
-                                                </StackPanel>
-                                            </Grid>
-
-                                            <Grid Margin="0,0,0,22.5">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="60"/>
-                                                    <ColumnDefinition Width="60"/>
-                                                    <ColumnDefinition Width="35"/>
-                                                    <ColumnDefinition Width="60"/>
-                                                    <ColumnDefinition Width="35"/>
-                                                    <ColumnDefinition Width="60"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Image Grid.Column="0" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
-                                                       Source="{ThemeFile 'Images/Trophy_Gold.png'}"  >
-                                                    <Image.CacheMode>
-                                                        <BitmapCache EnableClearType="True" 
-                                                                                 RenderAtScale="1" 
-                                                                                 SnapsToDevicePixels="True"/>
-                                                    </Image.CacheMode>
-                                                </Image>
-                                                <TextBlock Grid.Column="1" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
-
-                                                <Image Grid.Column="2" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
-                                                       Source="{ThemeFile 'Images/Trophy_Silver.png'}"  >
-                                                    <Image.CacheMode>
-                                                        <BitmapCache EnableClearType="True" 
-                                                                                 RenderAtScale="1" 
-                                                                                 SnapsToDevicePixels="True"/>
-                                                    </Image.CacheMode>
-                                                </Image>
-                                                <TextBlock Grid.Column="3" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
-
-                                                <Image Grid.Column="4" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
-                                                       Source="{ThemeFile 'Images/Trophy_Bronze.png'}"  >
-                                                    <Image.CacheMode>
-                                                        <BitmapCache EnableClearType="True" 
-                                                                                 RenderAtScale="1" 
-                                                                                 SnapsToDevicePixels="True"/>
-                                                    </Image.CacheMode>
-                                                </Image>
-                                                <TextBlock Grid.Column="5" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
-                                            </Grid>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </StackPanel>
-                                <!--RightInfo SuccessStory-->
-                                <StackPanel Tag="{PluginSettings Plugin=SuccessStory, Path=HasData}" Margin="0,0,175,70" HorizontalAlignment="Right" 
-                                        Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Bottom">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-                                    <CheckBoxEx x:Name="SuccessStoryButton" Style="{DynamicResource SuccessStory}"/>
+                                    <CheckBoxEx x:Name="SuccessStoryButton" Style="{DynamicResource SuccessStory}"
+                                                pbeh:FocusBahaviors.FocusBinding="{Binding ElementName=FocusAchievementsCard, Path=IsChecked}">
+                                        <b:Interaction.Triggers>
+                                            <!--Focus the first achievement once the panel has drawn its rows-->
+                                            <bcore:TimerTrigger EventName="Checked" MillisecondsPerTick="50" TotalTicks="1">
+                                                <bcore:ChangePropertyAction TargetName="FocusAchievementsList" PropertyName="IsChecked" Value="False"/>
+                                                <bcore:ChangePropertyAction TargetName="FocusAchievementsList" PropertyName="IsChecked" Value="True"/>
+                                            </bcore:TimerTrigger>
+                                            <!--Ready for the next time the options button sends focus here-->
+                                            <b:EventTrigger EventName="LostKeyboardFocus">
+                                                <bcore:ChangePropertyAction TargetName="FocusAchievementsCard" PropertyName="IsChecked" Value="False"/>
+                                            </b:EventTrigger>
+                                            <!--Put focus back on the card when the achievements panel closes-->
+                                            <b:EventTrigger EventName="Unchecked">
+                                                <bcore:ChangePropertyAction TargetName="FocusAchievementsCard" PropertyName="IsChecked" Value="False"/>
+                                                <bcore:ChangePropertyAction TargetName="FocusAchievementsCard" PropertyName="IsChecked" Value="True"/>
+                                            </b:EventTrigger>
+                                        </b:Interaction.Triggers>
+                                    </CheckBoxEx>
                                 </StackPanel>
                             </Grid>
 
@@ -931,62 +914,140 @@
                                 <!--Extra Metadata Tools Logo-->
                                 <StackPanel Name="Icon" Orientation="Vertical" Margin="175,0,0,200" HorizontalAlignment="Left" Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Bottom" Focusable="False">
                                     <StackPanel HorizontalAlignment="Left" Margin="0,0,0,15" Tag="{DynamicResource LeftIconTrueFalse}" Style="{DynamicResource LeftIcon}">
-                                        <ContentControl x:Name="ExtraMetadataLoader_LogoLoaderControl" MaxWidth="550" MaxHeight="220" />
+                                        <ContentControl x:Name="ExtraMetadataLoader_LogoLoaderControl" Focusable="False" MaxWidth="550" MaxHeight="220" />
                                     </StackPanel>
                                 </StackPanel>
                                 <!--Play and Options-->
-                                <StackPanel Orientation="Horizontal" Margin="170,0,0,45" HorizontalAlignment="Left" Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Bottom">
-                                    <!--Play-->
-                                    <ButtonEx x:Name="PART_ButtonPlay" Height="100" MinWidth="300" Padding="12,0,12,0"
-                                    Style="{DynamicResource ButtonPlayOptions}">
-                                        <Button.Content>
-                                            <StackPanel Orientation="Horizontal" Margin="55,5,55,0">
-                                                <TextBlock Style="{DynamicResource PlayLabel}"/>
-                                                <TextBlock Text=" " FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
-                                                <TextBlock Text="{DynamicResource PlayGameLabelString}" FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
-                                            </StackPanel>
-                                        </Button.Content>
-                                    </ButtonEx>
-                                    <!--Install-->
-                                    <ButtonEx x:Name="PART_ButtonInstall" Height="100" MinWidth="300" Padding="12,0,12,0"
-                                    Style="{DynamicResource ButtonPlayOptions}">
-                                        <Button.Content>
-                                            <StackPanel Orientation="Horizontal" Margin="55,5,55,0">
-                                                <TextBlock Style="{DynamicResource PlayLabel}"/>
-                                                <TextBlock Text=" " FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
-                                                <TextBlock Text="{DynamicResource PlayGameLabelString}" FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
-                                            </StackPanel>
-                                        </Button.Content>
-                                    </ButtonEx>
-                                    <!--Options-->
-                                    <ButtonEx x:Name="PART_ButtonGameOptions"
-                                    Style="{DynamicResource ButtonPlayOptions}" Margin="20,0,0,0" Height="100" MinWidth="70" Padding="-12,0,-12,0">
-                                        <Button.Content>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="..." 
-                                                       FontSize="60" FontFamily="Lato Semibold" VerticalAlignment="Center" Margin="0,-25,0,0"/>
-                                            </StackPanel>
-                                        </Button.Content>
-                                    </ButtonEx>
+                                <StackPanel Orientation="Horizontal" Margin="140,0,0,45" HorizontalAlignment="Left" Grid.RowSpan="1" Grid.Row="1" VerticalAlignment="Bottom">
+    <!-- Play -->
+    <ButtonEx x:Name="PART_ButtonPlay" Height="100" MinWidth="300" Padding="12,0,12,0"
+              Style="{DynamicResource ButtonPlayOptions}">
+        <Button.Content>
+            <StackPanel Orientation="Horizontal" Margin="55,5,55,0">
+                <TextBlock Style="{DynamicResource PlayLabel}"/>
+                <TextBlock Text=" " FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+                <TextBlock Text="{DynamicResource PlayGameLabelString}" FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+            </StackPanel>
+        </Button.Content>
+    </ButtonEx>
+    <!-- Install -->
+    <ButtonEx x:Name="PART_ButtonInstall" Height="100" MinWidth="300" Padding="12,0,12,0"
+              Style="{DynamicResource ButtonPlayOptions}">
+        <Button.Content>
+            <StackPanel Orientation="Horizontal" Margin="55,5,55,0">
+                <TextBlock Style="{DynamicResource PlayLabel}"/>
+                <TextBlock Text=" " FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+                <TextBlock Text="{DynamicResource PlayGameLabelString}" FontSize="30" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+            </StackPanel>
+        </Button.Content>
+    </ButtonEx>
+    <!-- Options -->
+    <ButtonEx x:Name="PART_ButtonGameOptions"
+              Style="{DynamicResource ButtonPlayOptions}" Margin="20,0,0,0" Height="100" MinWidth="70" Padding="-12,0,-12,0">
+        <!--Right goes to the trophy card, unless the Now Playing or trailer buttons are showing in between-->
+        <ButtonEx.InputBindings>
+            <KeyBinding Key="Right" Command="{Binding ElementName=RightFromOptions, Path=Tag}" CommandTarget="{Binding ElementName=GoToAchievementsCard}"/>
+        </ButtonEx.InputBindings>
+        <Button.Content>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="..." 
+                           FontSize="60" FontFamily="Lato Semibold" VerticalAlignment="Center" Margin="0,-25,0,0"/>
+            </StackPanel>
+        </Button.Content>
 
-                                    <StackPanel Orientation="Horizontal" Margin="30,15,0,0" Tag="{DynamicResource TrailerVideoBackgrounds}">
-                                        <StackPanel.Style>
-                                            <Style TargetType="StackPanel">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="false">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </StackPanel.Style>
-                                        <StackPanel Margin="0,0,10,0">
-                                            <CheckBoxEx x:Name="StopPlayButton" Style="{DynamicResource StopPlayButton}"/>
-                                        </StackPanel>
-                                        <StackPanel Margin="0,0,0,0">
-                                            <CheckBoxEx x:Name="MuteButton" Style="{DynamicResource MuteButton}"/>
-                                        </StackPanel>                                        
-                                    </StackPanel>
-                                </StackPanel>
+    </ButtonEx>
+    <!-- NowPlaying Button -->
+    <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+        <!-- Optional Debug TextBlock (uncomment to test IsGameRunning) -->
+        <!--
+        <TextBlock Text="{PluginSettings Plugin=NowPlaying, Path=IsGameRunning, FallbackValue='Unknown'}" 
+                   FontSize="16" Foreground="Red" Margin="10,0,10,0" VerticalAlignment="Center"/>
+        -->
+        <ButtonEx x:Name="PART_ButtonOpenDialog" Height="100" MinWidth="120" Padding="10,0,10,0"
+                  Command="{PluginSettings Plugin=NowPlaying, Path=OpenDialog}">
+            <ButtonEx.InputBindings>
+                <KeyBinding Key="Right" Command="{x:Static Slider.MaximizeValue}" CommandTarget="{Binding ElementName=GoToAchievementsCard}"/>
+            </ButtonEx.InputBindings>
+            <ButtonEx.Style>
+                <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonPlayOptions}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <!-- Show button only if game is running -->
+                        <DataTrigger Binding="{PluginSettings Plugin=NowPlaying, Path=IsGameRunning, FallbackValue=False, Converter={StaticResource BooleanToVisibilityConverter}}" Value="Visible">
+                            <Setter Property="Visibility" Value="{Binding}"/>
+                        </DataTrigger>
+                        <!-- Hide button when game details are visible -->
+                        <DataTrigger Binding="{Binding ElementName=PART_ElemGameDetails, Path=Visibility}" Value="Visible">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <!-- Alternative Playnite API binding (uncomment to test) -->
+                        <!--
+                        <DataTrigger Binding="{Binding PlayniteApi.Database.Games[SelectedGame.Id].IsRunning, FallbackValue=False}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        -->
+                    </Style.Triggers>
+                </Style>
+            </ButtonEx.Style>
+            <Button.Content>
+                <StackPanel Orientation="Horizontal" Margin="20,5,20,0">
+                    <Image Width="24" Height="24" Source="{PluginSettings Plugin=NowPlaying, Path=RunningGame.IconPath}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text=" " FontSize="18" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+                    <TextBlock Text="{PluginSettings Plugin=NowPlaying, Path=RunningGame.GameName, FallbackValue='Now Playing'}" FontSize="18" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+                </StackPanel>
+            </Button.Content>
+        </ButtonEx>
+    </StackPanel>
+	<!-- Suspend/Resume Button (PlayState Plugin) -->
+<ButtonEx x:Name="PART_ButtonSuspendResume" Height="100" MinWidth="120" Padding="10,0,10,0"
+          Command="{PluginSettings Plugin=PlayState_8f3c6cfd-6dfe-4b7e-bd9f-5d3f5b2f9e2e, Path=ToggleSuspendResume}">
+  <ButtonEx.Style>
+    <Style TargetType="ButtonEx" BasedOn="{StaticResource ButtonPlayOptions}">
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Style.Triggers>
+        <!-- Show button only if game is running -->
+        <DataTrigger Binding="{PluginSettings Plugin=PlayState_8f3c6cfd-6dfe-4b7e-bd9f-5d3f5b2f9e2e, Path=IsGameRunning, FallbackValue=False, Converter={StaticResource BooleanToVisibilityConverter}}" Value="Visible">
+          <Setter Property="Visibility" Value="{Binding}"/>
+        </DataTrigger>
+        <!-- Hide button when game details are visible -->
+        <DataTrigger Binding="{Binding ElementName=PART_ElemGameDetails, Path=Visibility}" Value="Visible">
+          <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </ButtonEx.Style>
+  <Button.Content>
+    <StackPanel Orientation="Horizontal" Margin="20,5,20,0">
+      <Image Width="24" Height="24" Source="{ThemeFile 'Images/suspend.png'}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <TextBlock Text=" " FontSize="18" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+      <TextBlock Text="Suspend/Resume" FontSize="18" VerticalAlignment="Center" FontFamily="Lato" FontWeight="Bold" />
+    </StackPanel>
+  </Button.Content>
+</ButtonEx>
+
+    <!-- Trailer Video Controls -->
+    <StackPanel Orientation="Horizontal" Margin="30,15,0,0" Tag="{DynamicResource TrailerVideoBackgrounds}">
+        <StackPanel.Style>
+            <Style TargetType="StackPanel">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="false">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </StackPanel.Style>
+        <StackPanel Margin="0,0,10,0">
+            <CheckBoxEx x:Name="StopPlayButton" Style="{DynamicResource StopPlayButton}"/>
+        </StackPanel>
+        <StackPanel Margin="0,0,0,0">
+            <CheckBoxEx x:Name="MuteButton" Style="{DynamicResource MuteButton}">
+                <CheckBoxEx.InputBindings>
+                    <KeyBinding Key="Right" Command="{x:Static Slider.MaximizeValue}" CommandTarget="{Binding ElementName=GoToAchievementsCard}"/>
+                </CheckBoxEx.InputBindings>
+            </CheckBoxEx>
+        </StackPanel>
+    </StackPanel>
+</StackPanel>
                             </Grid>
 
                             <!--Show/Hide Grid Info-->
@@ -1536,9 +1597,9 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Grid.Style>
-                                                        <ButtonEx Tag="{DynamicResource PlaystationStoreTrueFalse}" Style="{DynamicResource PlaystationStoreIcon}"/>
+                                                       <!-- <ButtonEx Tag="{DynamicResource PlaystationStoreTrueFalse}" Style="{DynamicResource PlaystationStoreIcon}"/> 
                                                     </Grid>
-                                                    <Grid x:Name="StoreButton" VerticalAlignment="Top" MinWidth="105" Tag="{DynamicResource StoreButtonTrueFalse}">
+                                                    <Grid x:Name="StoreButton" VerticalAlignment="Top" MinWidth="105" Tag="{DynamicResource StoreButtonTrueFalse}">/> -->
                                                         <Grid.Style>
                                                             <Style TargetType="Grid">
                                                                 <Setter Property="Margin" Value="0,0,0,0"/>
@@ -1749,7 +1810,26 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </StackPanel.Style>
-                                                <CheckBoxEx x:Name="MoreGames" Style="{DynamicResource MoreGamesStyle}"/>
+                                                <CheckBoxEx x:Name="MoreGames" Style="{DynamicResource MoreGamesStyle}">
+                                                    <b:Interaction.Triggers>
+                                                        <!--The main row only holds the first 12 games, so select the first one when coming back from further down the grid-->
+                                                        <b:EventTrigger EventName="Unchecked">
+                                                            <b:Interaction.Behaviors>
+                                                                <bcore:ConditionBehavior>
+                                                                    <bcore:ConditionalExpression>
+                                                                        <bcore:ComparisonCondition LeftOperand="{Binding ElementName=PART_ListGameItems, Path=SelectedIndex}" Operator="GreaterThan" RightOperand="11"/>
+                                                                    </bcore:ConditionalExpression>
+                                                                </bcore:ConditionBehavior>
+                                                            </b:Interaction.Behaviors>
+                                                            <bcore:ChangePropertyAction TargetName="PART_ListGameItems" PropertyName="SelectedIndex" Value="0"/>
+                                                        </b:EventTrigger>
+                                                        <!--Then put focus on the selected game-->
+                                                        <b:EventTrigger EventName="Unchecked">
+                                                            <bcore:ChangePropertyAction TargetObject="{Binding}" PropertyName="GameListFocused" Value="False"/>
+                                                            <bcore:ChangePropertyAction TargetObject="{Binding}" PropertyName="GameListFocused" Value="True"/>
+                                                        </b:EventTrigger>
+                                                    </b:Interaction.Triggers>
+                                                </CheckBoxEx>
                                             </StackPanel>
                                         </Grid>
 
@@ -1922,6 +2002,12 @@
                                            ScrollViewer.HorizontalScrollBarVisibility="Hidden"
                                            AlternationCount="{Binding Items.Count, RelativeSource={RelativeSource Self}}"
                                            Tag="{DynamicResource SingleRowMode}">
+                                    <b:Interaction.Triggers>
+                                        <!--Never leave the achievements panel open once focus is back on the games-->
+                                        <b:EventTrigger EventName="GotKeyboardFocus">
+                                            <bcore:ChangePropertyAction TargetName="SuccessStoryButton" PropertyName="IsChecked" Value="False"/>
+                                        </b:EventTrigger>
+                                    </b:Interaction.Triggers>
                                     <ListBox.Style>
                                         <Style TargetType="ListBoxEx">
                                             <Setter Property="Margin" Value="50,30,0,0" />
@@ -2272,8 +2358,9 @@
                                 </TextBlock.Style>
                             </TextBlock>
 
-                            <!--SUCCESS STORY-->
-                            <Grid Grid.Row="1" Grid.RowSpan="2" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="20,200,0,20">
+                            <!--ACHIEVEMENTS (SuccessStory or Playnite Achievements)-->
+                            <Grid x:Name="AchievementsPanel" Grid.Row="0" Grid.RowSpan="3" Panel.ZIndex="10" Background="#B3000000"
+                                  KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabNavigation="Contained">
                                 <Grid.Style>
                                     <Style TargetType="Grid">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -2284,25 +2371,117 @@
                                         </Style.Triggers>
                                     </Style>
                                 </Grid.Style>
-                                <Grid.RenderTransform>
-                                    <ScaleTransform ScaleX="1.5" ScaleY="1.5"/>
-                                </Grid.RenderTransform>
-                                <Border Background="{DynamicResource OverlayMenuBackgroundBrush}" CornerRadius="10"/>
-                                <StackPanel Margin="10">
-                                    <TextBlock Text="{DynamicResource LOCSuccessStoryAchievements}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="26"/>
-                                    <Border Background="#59FFFFFF" CornerRadius="10" Margin="0,0,0,20">
-                                        <ContentControl x:Name="SuccessStory_PluginCompactLocked" MinWidth="800" MaxHeight="500"/>
-                                    </Border>
-
-                                    <TextBlock Text="{DynamicResource LOCSuccessStoryEarned}" Style="{DynamicResource TextBlockBaseStyle}" Margin="0,20,0,5"/>
-                                    <Border Background="#59FFFFFF" CornerRadius="10" Margin="0,0,0,10">
-                                        <ContentControl x:Name="SuccessStory_PluginCompactUnlocked" MinWidth="800" MaxHeight="500"/>
-                                    </Border>
-                                    
-                                    <ContentControl x:Name="SuccessStory_PluginChart" MinWidth="800" Margin="0,0,0,10"/>
-                                </StackPanel>                                
+                                <!--Circle / B closes the panel. Shoulder buttons, stick clicks and triangle / Y are ignored so the game does not change behind it-->
+                                <Grid.InputBindings>
+                                    <pin:GameControllerInputBinding Button="{Binding Path=(pin:GameControllerGesture.CancellationBinding)}"
+                                                                    Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=BackFromAchievements}"/>
+                                    <KeyBinding Key="Escape" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=BackFromAchievements}"/>
+                                    <KeyBinding Key="Back" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=BackFromAchievements}"/>
+                                    <pin:GameControllerInputBinding Button="LeftShoulder" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=IgnoreInput}"/>
+                                    <pin:GameControllerInputBinding Button="RightShoulder" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=IgnoreInput}"/>
+                                    <pin:GameControllerInputBinding Button="RightStick" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=IgnoreInput}"/>
+                                    <pin:GameControllerInputBinding Button="LeftStick" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=IgnoreInput}"/>
+                                    <pin:GameControllerInputBinding Button="Y" Command="{x:Static Slider.MinimizeValue}" CommandTarget="{Binding ElementName=IgnoreInput}"/>
+                                </Grid.InputBindings>
+                                <Border Background="{DynamicResource OverlayMenuBackgroundBrush}" CornerRadius="20" Width="1200" Height="880"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" Padding="40,30,40,30">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Margin="15,0,0,20">
+                                            <TextBlock Text="{DynamicResource AchievementsPanelTitle}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="40"/>
+                                            <TextBlock Text="{Binding SelectedGame.Name}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="26" Opacity="0.7" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <TextBlock DockPanel.Dock="Top" Text="{DynamicResource AchievementsPanelEmpty}" FontSize="24" TextWrapping="Wrap" Margin="15,20,15,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBaseStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ElementName=AchievementsList, Path=HasItems}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <ListBoxEx x:Name="AchievementsList" pbeh:FocusBahaviors.FocusBinding="{Binding ElementName=FocusAchievementsList, Path=IsChecked}"
+                                                   FocusVisualStyle="{x:Null}" Background="Transparent" BorderThickness="0"
+                                                   HorizontalContentAlignment="Stretch"
+                                                   KeyboardNavigation.DirectionalNavigation="Contained"
+                                                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Hidden">
+                                            <ListBoxEx.Style>
+                                                <Style TargetType="ListBoxEx">
+                                                    <Setter Property="ItemsSource" Value="{Binding ElementName=PlayniteAchievementsList, Path=Tag}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ElementName=SuccessStoryHasData, Path=Tag}" Value="True">
+                                                            <Setter Property="ItemsSource" Value="{Binding ElementName=SuccessStoryList, Path=Tag}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ListBoxEx.Style>
+                                            <ListBoxEx.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ListBoxEx.ItemsPanel>
+                                            <ListBoxEx.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border x:Name="Row" CornerRadius="12" Background="#14FFFFFF" BorderThickness="3" BorderBrush="Transparent" Margin="0,0,0,10" Padding="15,12,20,12">
+                                                                    <DockPanel>
+                                                                        <Grid DockPanel.Dock="Left" Width="80" Height="80" Margin="0,0,20,0">
+                                                                            <Image x:Name="LockedIcon" Source="{ThemeFile 'Images/Trophy_Bronze.png'}" Width="40" Visibility="Collapsed" Opacity="0.4"/>
+                                                                            <Image x:Name="Icon" Source="{Binding Icon, TargetNullValue={x:Null}}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                        </Grid>
+                                                                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Width="190" Margin="20,0,0,0">
+                                                                            <TextBlock x:Name="Date" Text="{Binding DateUnlocked, StringFormat=d, ConverterCulture={x:Static glob:CultureInfo.CurrentCulture}}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="22" HorizontalAlignment="Right"/>
+                                                                            <TextBlock x:Name="Rarity" Text="{Binding Percent, StringFormat={}{0:0.#}%}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="20" Opacity="0.7" HorizontalAlignment="Right"/>
+                                                                        </StackPanel>
+                                                                        <StackPanel VerticalAlignment="Center">
+                                                                            <TextBlock x:Name="Title" Text="{Binding Name}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="26" FontFamily="Segoe UI Semibold" TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock x:Name="Description" Text="{Binding Description}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="20" Opacity="0.8" TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis"/>
+                                                                        </StackPanel>
+                                                                    </DockPanel>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <DataTrigger Binding="{Binding Percent}" Value="100">
+                                                                        <Setter TargetName="Rarity" Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Percent}" Value="{x:Null}">
+                                                                        <Setter TargetName="Rarity" Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsUnlock}" Value="False">
+                                                                        <Setter TargetName="Icon" Property="Opacity" Value="0.35"/>
+                                                                        <Setter TargetName="Title" Property="Opacity" Value="0.7"/>
+                                                                        <Setter TargetName="Date" Property="Text" Value="{DynamicResource AchievementsPanelLocked}"/>
+                                                                    </DataTrigger>
+                                                                    <MultiDataTrigger>
+                                                                        <MultiDataTrigger.Conditions>
+                                                                            <Condition Binding="{Binding IsUnlock}" Value="False"/>
+                                                                            <Condition Binding="{Binding IsHidden}" Value="True"/>
+                                                                        </MultiDataTrigger.Conditions>
+                                                                        <Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/>
+                                                                        <Setter TargetName="LockedIcon" Property="Visibility" Value="Visible"/>
+                                                                        <Setter TargetName="Title" Property="Text" Value="{DynamicResource AchievementsPanelHidden}"/>
+                                                                        <Setter TargetName="Description" Property="Visibility" Value="Collapsed"/>
+                                                                    </MultiDataTrigger>
+                                                                    <Trigger Property="IsFocused" Value="True">
+                                                                        <Setter TargetName="Row" Property="BorderBrush" Value="#F2F2F2"/>
+                                                                        <Setter TargetName="Row" Property="Background" Value="#33FFFFFF"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBoxEx.ItemContainerStyle>
+                                        </ListBoxEx>
+                                    </DockPanel>
+                                </Border>
                             </Grid>
-                            
+
                             <Grid Grid.Row="2" Background="{DynamicResource Transparent}"
                               Height="100">
                                 <Grid.ColumnDefinitions>
@@ -2379,11 +2558,11 @@
                             </DockPanel>
                         </Grid>
 
-                        <GameDetails x:Name="PART_ElemGameDetails" Grid.RowSpan="3"
-                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                       <!-- <GameDetails x:Name="PART_ElemGameDetails" Grid.RowSpan="3"
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>-->
 
-                        <GameStatus x:Name="PART_ElemGameStatus" Grid.RowSpan="3"
-                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                       <!-- <GameStatus x:Name="PART_ElemGameStatus" Grid.RowSpan="3" 
+                                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />-->
 
 
 
@@ -2676,7 +2855,6 @@
                                 </Style>
                             </Grid.Style>
                         </Grid>
-
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
