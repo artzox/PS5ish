@@ -4,7 +4,7 @@ A fullscreen theme for [Playnite](https://playnite.link) that recreates the PS5 
 
 [![Support Artzox on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/artzox)
 
-![Main screen of PS5ish Forever, with the game row and trophy card](Media/forever_main.jpg)
+![Main screen of PS5ish Forever, with the game row, Now Playing button and trophy card](Media/forever_main.jpg)
 
 ## What's different from PS5ish
 
