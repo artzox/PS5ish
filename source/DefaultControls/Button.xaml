@@ -797,6 +797,18 @@
                     <Grid Background="Transparent" Width="365">
                         <Border x:Name="BorderFocus" BorderThickness="3" Margin="-5" CornerRadius="5" Visibility="Hidden" Style="{DynamicResource AnimatedCoverBrush}" Tag="False" />
 
+                        <!--SuccessStory, used when it has data. Gold, silver and bronze are rare, uncommon and common unlocks-->
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=SuccessStoryHasData, Path=Tag}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
                         <StackPanel Orientation="Horizontal" Width="365" Tag="{DynamicResource RightInfoTrueFalse}" Style="{DynamicResource RightInfo}">
                             <StackPanel.Background>
                                 <ImageBrush ImageSource="../Images/Trophies.png" RenderOptions.BitmapScalingMode="Fant" Opacity="0.75"/>
@@ -858,7 +870,7 @@
                                                          SnapsToDevicePixels="True"/>
                                         </Image.CacheMode>
                                     </Image>
-                                    <TextBlock Grid.Column="1" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding ElementName=SuccessStoryGold, Path=ActualHeight}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
 
                                     <Image Grid.Column="2" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
                                                        Source="{ThemeFile 'Images/Trophy_Silver.png'}" >
@@ -868,7 +880,7 @@
                                                          SnapsToDevicePixels="True"/>
                                         </Image.CacheMode>
                                     </Image>
-                                    <TextBlock Grid.Column="3" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+                                    <TextBlock Grid.Column="3" Text="{PluginSettings Plugin=SuccessStory, Path=NoCommon.UnLocked}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
 
                                     <Image Grid.Column="4" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
                                                        Source="{ThemeFile 'Images/Trophy_Bronze.png'}" >
@@ -878,10 +890,199 @@
                                                          SnapsToDevicePixels="True"/>
                                         </Image.CacheMode>
                                     </Image>
-                                    <TextBlock Grid.Column="5" Text="{PluginSettings Plugin=SuccessStory, Path=Unlocked}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+                                    <TextBlock Grid.Column="5" Text="{PluginSettings Plugin=SuccessStory, Path=Common.UnLocked}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
                                 </Grid>
                             </StackPanel>
                         </StackPanel>
+                        </Grid>
+                        <!--Playnite Achievements, used when SuccessStory has no data-->
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=PlayniteAchievementsHasData, Path=Tag}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ElementName=SuccessStoryHasData, Path=Tag}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                        <StackPanel Orientation="Horizontal" Width="365" Tag="{DynamicResource RightInfoTrueFalse}" Style="{DynamicResource RightInfo}">
+                            <StackPanel.Background>
+                                <ImageBrush ImageSource="../Images/Trophies.png" RenderOptions.BitmapScalingMode="Fant" Opacity="0.75"/>
+                            </StackPanel.Background>
+                            <StackPanel.CacheMode>
+                                <BitmapCache EnableClearType="True" 
+                                             RenderAtScale="1" 
+                                             SnapsToDevicePixels="True"/>
+                            </StackPanel.CacheMode>
+                            <StackPanel>
+                                <Grid Margin="0,10,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="165"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="20,0,0,0">
+                                        <TextBlock Style="{DynamicResource ProgressLabel}" Text="{DynamicResource LOCPlayAch_Progress}"/>
+
+                                        <StackPanel HorizontalAlignment="Left" Orientation="Horizontal" >
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
+                                                Text="{PluginSettings Plugin=PlayniteAchievements, Path=Percent, StringFormat='{}{0:0}'}" />
+
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
+                                                Text="%" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Left">
+                                        <TextBlock Style="{DynamicResource EarnedLabel}" Text="{DynamicResource LOCPlayAch_Common_Unlocked}"/>
+
+                                        <StackPanel HorizontalAlignment="Left" Orientation="Horizontal" >
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
+                                                Text="{PluginSettings Plugin=PlayniteAchievements, Path=Unlocked}" />
+
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
+                                                Text="/" />
+
+                                            <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
+                                                Text="{PluginSettings Plugin=PlayniteAchievements, Path=Total}" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                </Grid>
+
+                                <Grid Margin="0,0,0,22.5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="40"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image Grid.Column="0" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
+                                                       Source="{ThemeFile 'Images/Trophy_Gold.png'}" >
+                                        <Image.CacheMode>
+                                            <BitmapCache EnableClearType="True" 
+                                                         RenderAtScale="1" 
+                                                         SnapsToDevicePixels="True"/>
+                                        </Image.CacheMode>
+                                    </Image>
+                                    <TextBlock Grid.Column="1" Text="{Binding ElementName=PlayniteAchievementsGold, Path=ActualHeight}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+
+                                    <Image Grid.Column="2" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
+                                                       Source="{ThemeFile 'Images/Trophy_Silver.png'}" >
+                                        <Image.CacheMode>
+                                            <BitmapCache EnableClearType="True" 
+                                                         RenderAtScale="1" 
+                                                         SnapsToDevicePixels="True"/>
+                                        </Image.CacheMode>
+                                    </Image>
+                                    <TextBlock Grid.Column="3" Text="{PluginSettings Plugin=PlayniteAchievements, Path=Uncommon.UnLocked}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+
+                                    <Image Grid.Column="4" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
+                                                       Source="{ThemeFile 'Images/Trophy_Bronze.png'}" >
+                                        <Image.CacheMode>
+                                            <BitmapCache EnableClearType="True" 
+                                                         RenderAtScale="1" 
+                                                         SnapsToDevicePixels="True"/>
+                                        </Image.CacheMode>
+                                    </Image>
+                                    <TextBlock Grid.Column="5" Text="{PluginSettings Plugin=PlayniteAchievements, Path=Common.UnLocked}" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                        </Grid>
+                        <!--No achievement data for this game-->
+                        <Grid>
+                            <Grid.Style>
+                                <Style TargetType="Grid">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=SuccessStoryHasData, Path=Tag}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ElementName=PlayniteAchievementsHasData, Path=Tag}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Grid.Style>
+                        <StackPanel Orientation="Horizontal" Width="365" Tag="{DynamicResource RightInfoTrueFalse}" Style="{DynamicResource RightInfo}">
+                            <StackPanel.Background>
+                                <ImageBrush ImageSource="../Images/Trophies.png" RenderOptions.BitmapScalingMode="Fant" Opacity="0.75"/>
+                            </StackPanel.Background>
+                            <StackPanel.CacheMode>
+                                <BitmapCache EnableClearType="True" 
+                                     RenderAtScale="1" 
+                                     SnapsToDevicePixels="True"/>
+                            </StackPanel.CacheMode>
+                            <StackPanel>
+                                <Grid Margin="0,10,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="165"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="20,0,0,0">
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontWeight="Light"
+                                                   Text="{DynamicResource LOCTimePlayed}" />
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold"
+                            Text="{Binding SelectedGame.Playtime, Converter={StaticResource PlayTimeToStringConverter}}" Margin="5,0,0,0" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Left">
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontWeight="Light"
+                            Text="{DynamicResource LOCGameLastActivityTitle}"/>
+                                        <TextBlock Style="{DynamicResource TextBlockBaseStyle}" FontSize="24" FontFamily="Segoe UI Semibold" TextWrapping="WrapWithOverflow" Width="150"
+                            Text="{Binding SelectedGame.LastActivity, Converter={StaticResource DateTimeToLastPlayedConverter}}" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,22.5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="35"/>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="35"/>
+                                        <ColumnDefinition Width="60"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image Grid.Column="0" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
+                                           Source="{ThemeFile 'Images/Trophy_Gold.png'}"  >
+                                        <Image.CacheMode>
+                                            <BitmapCache EnableClearType="True" 
+                                                                     RenderAtScale="1" 
+                                                                     SnapsToDevicePixels="True"/>
+                                        </Image.CacheMode>
+                                    </Image>
+                                    <TextBlock Grid.Column="1" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+
+                                    <Image Grid.Column="2" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
+                                           Source="{ThemeFile 'Images/Trophy_Silver.png'}"  >
+                                        <Image.CacheMode>
+                                            <BitmapCache EnableClearType="True" 
+                                                                     RenderAtScale="1" 
+                                                                     SnapsToDevicePixels="True"/>
+                                        </Image.CacheMode>
+                                    </Image>
+                                    <TextBlock Grid.Column="3" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+
+                                    <Image Grid.Column="4" RenderOptions.BitmapScalingMode="Fant" Width="30" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,0"
+                                           Source="{ThemeFile 'Images/Trophy_Bronze.png'}"  >
+                                        <Image.CacheMode>
+                                            <BitmapCache EnableClearType="True" 
+                                                                     RenderAtScale="1" 
+                                                                     SnapsToDevicePixels="True"/>
+                                        </Image.CacheMode>
+                                    </Image>
+                                    <TextBlock Grid.Column="5" Text="0" Style="{DynamicResource TextBlockBaseStyle}" FontSize="28" VerticalAlignment="Bottom" Margin="0,0,0,-5"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                        </Grid>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">

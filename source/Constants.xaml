@@ -10,6 +10,12 @@
     <sys:String x:Key="ExtraMetadataPath">D:\Playnite</sys:String>
     <!--sys:String x:Key="ExtraMetadataPath">C:\Users\david\AppData\Roaming\Playnite</sys:String-->
 
+    <!--Achievements panel texts-->
+    <sys:String x:Key="AchievementsPanelTitle">Trophies</sys:String>
+    <sys:String x:Key="AchievementsPanelLocked">Locked</sys:String>
+    <sys:String x:Key="AchievementsPanelHidden">Hidden trophy</sys:String>
+    <sys:String x:Key="AchievementsPanelEmpty">No trophies found for this game. If it should have some, refresh the game in your achievements extension.</sys:String>
+
     <!--Single Row Mode-->
     <sys:Boolean x:Key="SingleRowMode">false</sys:Boolean>
     
