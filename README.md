@@ -4,9 +4,7 @@ A fullscreen theme for [Playnite](https://playnite.link) that recreates the PS5 
 
 [![Support Artzox on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/artzox)
 
-![Main screen of PS5ish](Media/screenshot_01.jpg)
-
-*Screenshot from the original PS5ish. Some details look different in this version.*
+![Main screen of PS5ish Forever, with the game row and trophy card](Media/forever_main.jpg)
 
 ## What's different from PS5ish
 
@@ -54,7 +52,15 @@ This version uses the same theme ID as the original, so it replaces PS5ish inste
 
 ### Recommended fullscreen settings
 
-![Recommended Playnite fullscreen settings](https://i.imgur.com/QztQ2zQ.jpeg)
+In fullscreen mode, open **Settings > Layout** and set:
+
+- Horizontal Scrolling: off
+- Smooth scrolling: on
+- Columns: 10
+- Rows: 2
+- Item spacing: 50
+
+![Playnite's fullscreen Layout settings with these values](Media/forever_layout_settings.jpg)
 
 ## Contributions
 
